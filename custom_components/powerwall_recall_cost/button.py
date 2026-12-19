@@ -56,7 +56,9 @@ class ReportButton(RecallEntity, ButtonEntity):
         for label, name in (("PDF", pdf), ("CSV", csv_name)):
             url = async_sign_path(hass, REPORT_URL.format(filename=name), timedelta(days=1),
                                   use_content_user=True)
-            links.append(f"- [{label}: {name}]({url})")
+            # target="_blank": HA's app turns a plain same-site link into an in-app route
+            # (a blank page); a link with a target is left to the browser, which downloads it.
+            links.append(f'- <a href="{url}" target="_blank">{label}: {name}</a>')
         persistent_notification.async_create(
             hass,
             "Your claim report is ready. The links work for 24 hours; the files stay in "

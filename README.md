@@ -5,7 +5,7 @@ battery is switched off waiting for replacement, your house buys more power from
 the grid than it otherwise would. Tesla says it will consider reimbursing lost
 savings case by case.
 
-This Home Assistant add-on works out **what the missing battery is costing you**
+This Home Assistant integration works out **what the missing battery is costing you**
 and writes a **report (PDF and CSV)** you can email to Tesla.
 
 > Not affiliated with or endorsed by Tesla. The figure is an estimate, not an invoice.
@@ -57,22 +57,23 @@ integration and choose **Configure**.
 
 ## How it works, and its limits
 
-Each hour the add-on runs a modelled copy of your site with all its batteries
+Each hour the integration runs a modelled copy of your site with all its batteries
 working, using your real house load and solar. Extra cost = what you really paid
 the grid minus what the model would have paid. Because no model is perfect, it
 is first run on the 14 days before the fault, and its average daily error is
 taken off. The full method is in [docs/METHOD.md](docs/METHOD.md).
 
 - It is an **estimate**. Small differences from your real bills are normal.
-- It needs the hourly history in Home Assistant, from at least a few days before the fault.
-  Home Assistant keeps this indefinitely, but if the Energy dashboard was set
-  up recently or your prices changed, results are less certain.
+- It needs Home Assistant's hourly energy and cost history from 14 days before
+  the fault onward (the prices come from that cost history). Home Assistant keeps
+  it indefinitely. If your Energy dashboard or its prices were set up after that,
+  the model check is weaker or missing, and the report says so.
 - Hours with missing data are skipped and listed in the report.
 - It assumes 13.5 kWh and 5 kW per Powerwall 2 (changeable under Configure).
 
 ## Without Home Assistant
 
 A web page that makes the same report from the Tesla app's CSV downloads is
-planned. Until then, this add-on needs Home Assistant.
+planned. Until then, this integration needs Home Assistant.
 
 Licence: MIT.

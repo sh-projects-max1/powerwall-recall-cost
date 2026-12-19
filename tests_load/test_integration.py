@@ -166,7 +166,8 @@ async def test_report_button_and_view(hass: HomeAssistant, patched, hass_client_
 
     notes = hass.data["persistent_notification"]
     msg = next(iter(notes.values()))["message"]
-    links = re.findall(r"\]\((/api/powerwall_recall_cost/report/[^)]+)\)", msg)
+    # Links carry target="_blank", or HA's app routes the click in-app to a blank page.
+    links = re.findall(r'<a href="(/api/powerwall_recall_cost/report/[^"]+)" target="_blank">', msg)
     assert len(links) == 2
     client = await hass_client_no_auth()
     assert (await client.get(links[0])).status == 200
