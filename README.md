@@ -1,5 +1,7 @@
 # Powerwall Recall Cost
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/shanehughei)
+
 Tesla is recalling some Powerwall 2 batteries in Australia. While a recalled
 battery is switched off waiting for replacement, your house buys more power from
 the grid than it otherwise would. Tesla says it will consider reimbursing lost

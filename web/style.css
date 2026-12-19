@@ -43,3 +43,10 @@ dd.big { font-size: 1.6rem; }
 @media (min-width: 40rem) { dl { grid-template-columns: 16rem 1fr; } dd { margin: 0; } }
 footer { padding-bottom: 2rem; color: var(--muted); font-size: .95rem; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 .5rem; }
+.top h1 { margin: 0; }
+.coffee-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; color: var(--muted); }
+.coffee { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .45rem 1rem; border-radius: 999px; background: #ffdd00; color: #1b1f24; font-weight: 700; text-decoration: none; border: 2px solid #1b1f24; }
+.coffee:hover { background: #ffe94d; }
+.coffee:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.coffee .cup { flex: none; }
