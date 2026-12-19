@@ -36,6 +36,7 @@
       "init": {
         "title": "Powerwall recall options",
         "data": {
+          "fault_start": "Taken out of service",
           "replaced_on": "Replaced on",
           "reserve": "Backup reserve",
           "grid_charge_below": "Charge from the grid when power costs this much or less",
@@ -48,6 +49,7 @@
           "tesla_ref": "Tesla reference (for the report)"
         },
         "data_description": {
+          "fault_start": "The date in your Tesla app notice.",
           "replaced_on": "Leave empty while the battery is still out. Counting stops at this date.",
           "grid_charge_below": "0 means free or negative-price power only."
         }
@@ -59,12 +61,20 @@
   },
   "entity": {
     "sensor": {
-      "extra_cost": {"name": "Extra cost"},
-      "extra_energy": {"name": "Extra grid energy"},
-      "ev_share": {"name": "EV share"}
+      "extra_cost": {
+        "name": "Extra cost"
+      },
+      "extra_energy": {
+        "name": "Extra grid energy"
+      },
+      "ev_share": {
+        "name": "EV share"
+      }
     },
     "button": {
-      "create_report": {"name": "Create claim report"}
+      "create_report": {
+        "name": "Create claim report"
+      }
     }
   }
 }

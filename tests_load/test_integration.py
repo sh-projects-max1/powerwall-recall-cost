@@ -12,11 +12,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 from synthetic import make_rows
 
 from custom_components.powerwall_recall_cost import stats
-from custom_components.powerwall_recall_cost.const import DOMAIN, REPORT_DIR
+from custom_components.powerwall_recall_cost.const import DOMAIN, REPORT_DIR, settings
 
 GRID_OK = [
     {"type": "grid", "stat_energy_from": "sensor.imp", "stat_energy_to": "sensor.exp",
@@ -99,14 +99,36 @@ async def test_config_flow_aborts_without_energy_dashboard(hass: HomeAssistant):
 
 
 async def test_options_flow(hass: HomeAssistant, patched):
-    e = entry()
+    e = entry(site_address="1 Example St")
     e.add_to_hass(hass)
     await hass.config_entries.async_setup(e.entry_id)
     result = await hass.config_entries.options.async_init(e.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {
-        "reserve": 10, "grid_charge_below": 0, "kwh_per_unit": 13.5, "kw_per_unit": 5, "owner_name": "A Owner"})
+        "fault_start": "2026-01-15 09:00:00", "reserve": 10, "grid_charge_below": 0,
+        "kwh_per_unit": 13.5, "kw_per_unit": 5, "owner_name": "A Owner"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert e.options["owner_name"] == "A Owner" and "replaced_on" not in e.options
+    assert e.options["owner_name"] == "A Owner" and e.options["replaced_on"] is None
+    # A field set at setup and cleared in options stays cleared.
+    assert settings(e)["site_address"] is None
+
+
+async def test_hourly_refresh(hass: HomeAssistant, patched):
+    """The :20 trigger refreshes on the event loop (a plain lambda ran in a worker thread)."""
+    e = entry()
+    e.add_to_hass(hass)
+    await hass.config_entries.async_setup(e.entry_id)
+    await hass.async_block_till_done()
+    calls = []
+    real = stats.async_get_rows
+
+    async def counted(*a):
+        calls.append(1)
+        return await real(*a)
+
+    with patch.object(stats, "async_get_rows", counted):
+        async_fire_time_changed(hass, dt_util.utcnow().replace(minute=20, second=0) + timedelta(hours=1))
+        await hass.async_block_till_done()
+    assert calls
 
 
 async def test_sensors(hass: HomeAssistant, patched):

@@ -35,6 +35,10 @@ async def _check_ev(hass, user_input) -> dict:
     return {}
 
 
+_CLEARABLE = (CONF_REPLACED_ON, CONF_EV_SENSOR, CONF_OWNER_NAME, CONF_SITE_ADDRESS, CONF_SERIALS,
+              CONF_TESLA_REF)
+
+
 class PowerwallRecallConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -77,10 +81,13 @@ class PowerwallRecallOptionsFlow(OptionsFlow):
         if user_input is not None:
             errors = await _check_ev(self.hass, user_input)
             if not errors:
-                return self.async_create_entry(data=user_input)
+                # A cleared optional field is missing from user_input; store None so it
+                # overrides a value given at setup (settings() lays options over data).
+                return self.async_create_entry(data={k: None for k in _CLEARABLE} | user_input)
         cur = user_input or settings(self.config_entry)
         sv = lambda k: {"suggested_value": cur.get(k)}  # noqa: E731
         schema = vol.Schema({
+            vol.Required(CONF_FAULT_START, default=cur.get(CONF_FAULT_START)): selector.DateTimeSelector(),
             vol.Optional(CONF_REPLACED_ON, description=sv(CONF_REPLACED_ON)): selector.DateTimeSelector(),
             vol.Required(CONF_RESERVE, default=cur.get(CONF_RESERVE, DEFAULT_RESERVE)): _num(0, 100, unit="%"),
             vol.Required(CONF_GRID_CHARGE_BELOW,
