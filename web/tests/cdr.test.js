@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { plansFor, toTables } from "../cdr.js";
+import { planType, plansFor, toTables } from "../cdr.js";
 import { validate } from "../plan.js";
 import { zonedToUtc } from "../tz.js";
 
@@ -120,4 +120,10 @@ test("plansFor: postcode in/out, excluded, brand, residential only, duplicate la
     "Basic (standing offer)", "Dup \u2014 Ausgrid \u2014 10", "Dup \u2014 Ausgrid \u2014 9", "Open", "Same \u2014 Ausgrid", "Same \u2014 Endeavour", "Zeta"]);
   assert.deepEqual(plansFor(items, "b", "3000").map((x) => x.planId), ["2", "3"]);
   assert.deepEqual(plansFor(items, "c", "2000").map((x) => x.planId), ["5"]);
+});
+
+test("planType names the tariff type in words", () => {
+  assert.equal(planType({ data: { electricityContract: { pricingModel: "TIME_OF_USE_CONT_LOAD" } } }), "Time of use with controlled load");
+  assert.equal(planType({ electricityContract: { pricingModel: "SINGLE_RATE" } }), "Single rate");
+  assert.equal(planType({ data: { electricityContract: {} } }), "");
 });

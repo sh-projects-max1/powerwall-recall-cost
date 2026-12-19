@@ -1,6 +1,6 @@
 // The page: reads files, takes the form, runs the model, offers the report. Everything stays in the browser.
 import { CALIBRATION_HOURS, compute, walk } from "./model.js";
-import { getPlan, listPlans, plansFor, toTables } from "./cdr.js";
+import { getPlan, listPlans, planType, plansFor, toTables } from "./cdr.js";
 import { hourly, parseFile } from "./parse.js";
 import { fmtHM, priceOf, validate } from "./plan.js";
 import { RETAILERS } from "./retailers.js";
@@ -256,7 +256,9 @@ async function pickPlan() {
     detail = d;
     detailFor = id;
     $("use-plan").disabled = false;
-    setStatus("");
+    // Same-named plans differ by tariff type (and controlled load), so say which this one is.
+    const type = planType(d), same = $("plan-pick").selectedOptions[0].textContent.endsWith(id);
+    setStatus((type ? `${type} plan.` : "") + (same ? " Plans with this name differ by type: pick the one that matches your bill." : ""));
   } catch (e) {
     if ($("plan-pick").value === id) setStatus(`Couldn't reach Energy Made Easy (${e.message}). You can still type your prices below.`);
   }

@@ -45,6 +45,14 @@ export function plansFor(items, brand, postcode) {
   return hits.map(({ planId, label }) => ({ planId, label })).sort((a, b) => a.label.localeCompare(b.label));
 }
 
+const TYPES = { SINGLE_RATE: "Single rate", TIME_OF_USE: "Time of use", FLEXIBLE: "Flexible", QUOTA: "Quota" };
+/** A plan's tariff type in words, e.g. "Time of use with controlled load"; "" if the plan doesn't say. */
+export function planType(detail) {
+  const m = (detail.data || detail).electricityContract?.pricingModel || "";
+  const base = TYPES[m.replace(/_CONT_LOAD$/, "")];
+  return base ? base + (m.endsWith("_CONT_LOAD") ? " with controlled load" : "") : "";
+}
+
 // ---- pure conversion -------------------------------------------------------------------------------
 /** "HH:MM", "HH:MM:SS" or "HHMM" -> {min, m} (minute of day, minutes part) or null. */
 function clock(s) {
