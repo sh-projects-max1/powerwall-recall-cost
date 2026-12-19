@@ -40,6 +40,8 @@ Nothing else to wire up: prices, solar and battery figures all come from the Ene
 
 If the Energy dashboard is not ready, the form tells you what to set up first.
 
+<img src="https://raw.githubusercontent.com/sh-projects-max1/powerwall-recall-cost/main/docs/images/setup-form.png" alt="The setup form" width="420">
+
 ## What you get
 
 - **Extra cost**: the running figure, in your currency. Updated 20 minutes past
@@ -49,7 +51,15 @@ If the Energy dashboard is not ready, the form tells you what to set up first.
   notification appears with links to a PDF and a CSV. Both are also saved in
   `powerwall_recall_cost` inside your Home Assistant config folder.
 
+<img src="https://raw.githubusercontent.com/sh-projects-max1/powerwall-recall-cost/main/docs/images/device-page.png" alt="The device page with Extra cost, Extra grid energy, EV share and the Create claim report button" width="300">
+<img src="https://raw.githubusercontent.com/sh-projects-max1/powerwall-recall-cost/main/docs/images/notification.png" alt="The notification with links to the PDF and CSV" width="420">
+
 Email the PDF (and the CSV if asked) to the address in your Tesla notice.
+The report looks like this (made-up details):
+
+<img src="https://raw.githubusercontent.com/sh-projects-max1/powerwall-recall-cost/main/docs/images/report-page1.png" alt="Page 1 of the claim report" width="600">
+
+<img src="https://raw.githubusercontent.com/sh-projects-max1/powerwall-recall-cost/main/docs/images/report-page2.png" alt="Page 2 of the claim report: the day-by-day table" width="600">
 
 To add your name, address, serial numbers or Tesla reference to the report, or
 to enter the date your battery was replaced (counting then stops), open the
