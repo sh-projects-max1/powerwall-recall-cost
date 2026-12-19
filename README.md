@@ -83,8 +83,16 @@ taken off. The full method is in [docs/METHOD.md](docs/METHOD.md).
 
 ## Without Home Assistant
 
-A web page that makes the same report from the Tesla app's CSV downloads is
-planned. Until then, this integration needs Home Assistant.
+Use the [web page](https://sh-projects-max1.github.io/powerwall-recall-cost/). It
+runs in your browser (your files never leave it) and gives the same figures and
+the same PDF and CSV report. Bring your data one of two ways:
+
+- export each day from the Tesla app (Energy → Day → ⋯ → Download My Data) and
+  drop the files on the page, or
+- run the experimental [helper script](docs/HELPER.md), which saves the whole
+  date range in one file.
+
+Then enter your battery details and your electricity plan.
 
 ## Support
 
