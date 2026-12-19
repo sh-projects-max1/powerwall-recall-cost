@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powerwall Recall Cost: work out your extra electricity cost</title>
+<meta name="description" content="Work out what a recalled Powerwall 2 cost you in extra electricity, and make a PDF and CSV to send Tesla. Runs in your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Powerwall Recall Cost</h1>
+  <p class="lead">Work out the extra electricity you paid while a recalled Powerwall 2 was out of service, and make a report to send Tesla.</p>
+  <p class="privacy"><strong>Your files never leave this browser.</strong> This page has no server, no sign-in and no tracking. Nothing is uploaded.</p>
+</header>
+
+<main>
+<section aria-labelledby="h1">
+  <h2 id="h1">1. Your Tesla data</h2>
+  <p>You need the 5-minute energy history from about 14 days before the fault to today. There are two ways to get it. Either can be dropped on this page, and you can mix them.</p>
+
+  <details>
+    <summary>Way A: export from the Tesla app (nothing to install)</summary>
+    <ol>
+      <li>Open the Tesla app and tap your <strong>Powerwall</strong>, then the energy graph.</li>
+      <li>Choose the <strong>Day</strong> tab (not Month or Year) and go to the first day you need.</li>
+      <li>Tap the <strong>&hellip;</strong> menu and choose <strong>Download My Data</strong>. Save the file.</li>
+      <li>Repeat for each day, up to today, then put the files on this device.</li>
+    </ol>
+    <p>The app's files are slightly less exact than way B (the grid figure ran about 3&nbsp;% low when checked against Tesla's own history).</p>
+  </details>
+
+  <details>
+    <summary>Way B: one file for any date range (helper script, experimental)</summary>
+    <p><a href="tesla_history.py" download>Download tesla_history.py</a>, run it and sign in on Tesla's own page. It saves one file for the whole range. The
+      <a href="https://github.com/sh-projects-max1/powerwall-recall-cost/blob/main/docs/HELPER.md">step-by-step guide</a> covers Mac and Windows.
+      It uses Tesla's unofficial owner API, which may stop working, so it is <strong>experimental</strong>. Your password is only typed on Tesla's page, and the script keeps nothing.</p>
+  </details>
+
+  <div id="drop" class="drop" tabindex="-1">
+    <label for="files" class="button">Choose files</label>
+    <input id="files" type="file" multiple accept=".csv,text/csv">
+    <p>or drop them here, all at once</p>
+  </div>
+  <div id="loaded" aria-live="polite"></div>
+  <p id="data-error" class="error" role="alert" hidden></p>
+</section>
+
+<section aria-labelledby="h2">
+  <h2 id="h2">2. Your batteries</h2>
+  <div class="grid">
+    <div class="field"><label for="units_total">Powerwall 2 units at the site</label>
+      <input id="units_total" type="number" min="1" max="20" step="1" value="2" inputmode="numeric"></div>
+    <div class="field"><label for="units_recalled">Units recalled</label>
+      <input id="units_recalled" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"></div>
+    <div class="field"><label for="fault_start">Out of service from</label>
+      <input id="fault_start" type="datetime-local" aria-describedby="fault_hint">
+      <p id="fault_hint" class="hint">The date and time in your Tesla app notice.</p></div>
+    <div class="field"><label for="replaced_on">Replaced on (if it has been)</label>
+      <input id="replaced_on" type="datetime-local"></div>
+    <div class="field"><label for="reserve">Backup reserve, %</label>
+      <input id="reserve" type="number" min="0" max="100" step="1" value="20" inputmode="numeric"></div>
+    <div class="field"><label for="tz">Time zone of the site</label>
+      <select id="tz">
+        <option value="Australia/Sydney">Sydney (NSW, ACT)</option>
+        <option value="Australia/Melbourne">Melbourne (Vic)</option>
+        <option value="Australia/Brisbane">Brisbane (Qld)</option>
+        <option value="Australia/Adelaide">Adelaide (SA)</option>
+        <option value="Australia/Darwin">Darwin (NT)</option>
+        <option value="Australia/Perth">Perth (WA)</option>
+        <option value="Australia/Hobart">Hobart (Tas)</option>
+      </select></div>
+  </div>
+  <details>
+    <summary>Advanced</summary>
+    <div class="grid">
+      <div class="field"><label for="kwh_per_unit">kWh per unit</label>
+        <input id="kwh_per_unit" type="number" min="1" step="0.1" value="13.5" inputmode="decimal"></div>
+      <div class="field"><label for="kw_per_unit">kW per unit</label>
+        <input id="kw_per_unit" type="number" min="0.5" step="0.1" value="5" inputmode="decimal"></div>
+      <div class="field"><label for="grid_charge_below">Charge from the grid when buying costs this or less, $/kWh</label>
+        <input id="grid_charge_below" type="number" step="0.01" value="0.00" inputmode="decimal"></div>
+    </div>
+  </details>
+</section>
+
+<section aria-labelledby="h3">
+  <h2 id="h3">3. Your electricity plan</h2>
+  <p>Enter the prices you pay, in cents per kWh, for each time of day. The periods must cover the whole 24 hours. One row from 00:00 to 24:00 is fine for a flat rate. Add the feed-in (sell) price too.</p>
+  <h3 id="wd-title">Weekdays</h3>
+  <div id="plan-weekday" class="plan" role="group" aria-labelledby="wd-title"></div>
+  <p id="plan-weekday-error" class="error" role="alert" hidden></p>
+  <button type="button" class="secondary" id="add-weekday">Add period</button>
+  <p class="check"><input id="weekend_on" type="checkbox"><label for="weekend_on">Different prices on weekends</label></p>
+  <div id="weekend-block" hidden>
+    <h3 id="we-title">Saturday and Sunday</h3>
+    <div id="plan-weekend" class="plan" role="group" aria-labelledby="we-title"></div>
+    <p id="plan-weekend-error" class="error" role="alert" hidden></p>
+    <button type="button" class="secondary" id="add-weekend">Add period</button>
+  </div>
+</section>
+
+<section aria-labelledby="h4">
+  <h2 id="h4">4. Your result and report</h2>
+  <details>
+    <summary>Claim details (optional, printed on the report)</summary>
+    <div class="grid">
+      <div class="field"><label for="owner_name">Your name</label><input id="owner_name" type="text" autocomplete="name"></div>
+      <div class="field"><label for="site_address">Site address</label><input id="site_address" type="text" autocomplete="street-address"></div>
+      <div class="field"><label for="serials">Recalled serial number(s)</label><input id="serials" type="text"></div>
+      <div class="field"><label for="tesla_ref">Tesla reference</label><input id="tesla_ref" type="text"></div>
+    </div>
+  </details>
+  <div id="form-error" class="error" role="alert" hidden></div>
+  <div id="result" aria-live="polite"><p>Add your Tesla files above to see the result.</p></div>
+  <div class="actions">
+    <button type="button" id="dl-pdf" disabled>Download PDF</button>
+    <button type="button" id="dl-csv" disabled>Download CSV</button>
+  </div>
+  <p class="hint">Send both to Tesla with your claim. The PDF explains the figures; the CSV has the day-by-day numbers.</p>
+</section>
+
+<section aria-labelledby="how">
+  <h2 id="how">How this works</h2>
+  <p>Each hour this page runs a modelled copy of your site with all its batteries working, using your real house load and solar. Extra cost = what you really paid the grid minus what the model would have paid. Because no model is perfect, it is first run on the 14 days before the fault, and its average daily error is taken off. Prices come from the plan you entered, each hour priced at its middle. This is the same method as the <a href="https://github.com/sh-projects-max1/powerwall-recall-cost">Home Assistant integration</a>, and it is described in <a href="https://github.com/sh-projects-max1/powerwall-recall-cost/blob/main/docs/METHOD.md">docs/METHOD.md</a>.</p>
+</section>
+
+<section aria-labelledby="limits">
+  <h2 id="limits">Limits of the estimate</h2>
+  <ul>
+    <li>It is an <strong>estimate</strong>. Small differences from your real bills are normal.</li>
+    <li>It needs energy history from 14 days before the fault onward. If that is missing the model check is weaker or absent, and the report says so.</li>
+    <li>Hours with missing data are skipped and counted in the report.</li>
+    <li>It assumes 13.5 kWh and 5 kW per Powerwall 2 (changeable under Advanced).</li>
+    <li>Your plan's fixed daily charges and any demand charges are not part of the figure.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>Not affiliated with or endorsed by Tesla. Free and open source (MIT):
+    <a href="https://github.com/sh-projects-max1/powerwall-recall-cost">source on GitHub</a>. <a href="#" id="forget">Forget the saved form</a>.</p>
+  <p>If this helped with your claim, you can <a href="https://buymeacoffee.com/shanehughei">buy me a coffee</a>.</p>
+</footer>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

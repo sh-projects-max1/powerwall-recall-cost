@@ -100,3 +100,39 @@ return soc + c * EFF - d / EFF,  max(g, 0),  max(-g, 0)
 A model of a whole site is never exact; calibration removes the average error
 but not hour-to-hour noise. Hourly data blurs fast events: on one reference site
 the method gave $3.12 for a 44-hour outage against $3.31 from 5-minute data.
+
+## Web page and helper script
+
+The web page (`web/`) runs this same method in the browser (`web/model.js` is a
+line-for-line port of `model.py`; `tests/fixtures/parity.json` and
+`node --test web/tests/` check every number to 1e-9). It builds the hourly rows
+and prices itself:
+
+**Hours.** Hours are UTC hours, as above. All 5-minute readings from all files
+are keyed by their time, so a day loaded twice counts once. Each reading goes
+into the hour it falls in. An hour with fewer than 10 of its 12 readings has no
+row (a gap); with 10 or 11 the sums are scaled up by 12/n.
+
+**Tesla app Day files** (`Date time, Home, Powerwall, Solar, Grid` in kW, plus a
+`Vehicle`/`Car` column on some sites; found by header name). Each row is
+instantaneous power, so its energy is kW × 5/60 kWh. Grid is split into import
+(+) and export (−), and the Powerwall into discharge (+, `bout`) and charge
+(−, `bin`), *before* summing to hours. `solar` is the Solar column. `ev` is the
+vehicle column when there is one (it is part of Home), otherwise there is no EV
+share. The app's one-decimal sampling makes grid import about 3 % low against
+Tesla's own history.
+
+**History file** (`tools/tesla_history.py`): `timestamp, home_kwh, solar_kwh,
+grid_import_kwh, grid_export_kwh, battery_out_kwh, battery_in_kwh`, 5-minute
+energy in kWh, summed per hour as they are. There is no EV column.
+
+**Prices.** The owner enters a time-of-use table (optionally a second one for
+Saturday and Sunday) in c/kWh. An hour is priced at its midpoint: the hour's
+start plus 30 minutes, read in the site's local time, picks the period
+(`from <= time < to`) and the weekday or weekend table. These prices are passed
+to the model as `prices` (hour → (buy, sell) in $/kWh), so the price-filling
+rules above are not used. For zones on a half-hour offset (Adelaide, Darwin) the
+hours are still UTC hours, so the midpoint falls at HH:00 or HH:30 local time.
+
+**Range.** "Now" is the earlier of the real time and 5 minutes after the last
+reading loaded, so a half-day file does not count the rest of the day as a gap.
