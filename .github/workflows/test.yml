@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pure:
+    # The arithmetic with no Home Assistant anywhere, so a JavaScript port can
+    # match it. If this job ever needs Home Assistant, the separation is lost.
+    name: Pure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest
+      - run: python -m pytest tests -q
+      - name: Nothing identifying is committed
+        run: |
+          if grep -rniE "hughes|copacabana|TG12|10\.0\.2\." --include="*.py" --include="*.js" --include="*.md" --include="*.json" --include="*.html" --include="*.yaml" --include="*.csv" . ; then
+            echo "Something identifying is committed"
+            exit 1
+          fi
+      - name: Assert the pure modules import no Home Assistant
+        run: |
+          for module in model rows report; do
+            if grep -q homeassistant "custom_components/powerwall_recall_cost/$module.py"; then
+              echo "$module.py imports Home Assistant"
+              exit 1
+            fi
+          done
+
+  loading:
+    name: Loading
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pytest-homeassistant-custom-component fpdf2==2.9.0
+      - run: python -m pytest tests_load -q
