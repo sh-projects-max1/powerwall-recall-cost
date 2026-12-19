@@ -1,0 +1,13 @@
+{
+  "domain": "powerwall_recall_cost",
+  "name": "Powerwall Recall Cost",
+  "codeowners": ["@sh-projects-max"],
+  "config_flow": true,
+  "dependencies": ["recorder", "http", "energy"],
+  "documentation": "https://github.com/sh-projects-max1/powerwall-recall-cost",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/sh-projects-max1/powerwall-recall-cost/issues",
+  "requirements": ["fpdf2==2.9.0"],
+  "version": "0.1.0"
+}

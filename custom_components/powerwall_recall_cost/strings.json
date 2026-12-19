@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Powerwall recall",
+        "description": "Your electricity prices, solar and battery figures come from the Energy dashboard. You only need to tell us about the recall.",
+        "data": {
+          "name": "Name",
+          "units_total": "Powerwall 2 units at the site",
+          "units_recalled": "Units recalled",
+          "fault_start": "Taken out of service",
+          "reserve": "Backup reserve",
+          "ev_sensor": "EV charger energy sensor (optional)"
+        },
+        "data_description": {
+          "units_total": "All the Powerwall 2 batteries you had before the recall.",
+          "units_recalled": "How many of them are recalled. Used in the report text only.",
+          "fault_start": "The date in your Tesla app notice.",
+          "reserve": "The backup reserve in your Tesla app.",
+          "ev_sensor": "Lets the report show how much of the extra cost was car charging."
+        }
+      }
+    },
+    "error": {
+      "recalled_more_than_total": "You cannot have more units recalled than units at the site.",
+      "date_in_future": "That date has not happened yet.",
+      "ev_no_statistics": "That sensor does not keep long-term energy statistics. Pick a total energy (kWh) sensor."
+    },
+    "abort": {
+      "no_energy_dashboard": "Set up your Energy dashboard first: Settings → Dashboards → Energy, add your grid with a price, and your battery.",
+      "already_configured": "That name is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Powerwall recall options",
+        "data": {
+          "replaced_on": "Replaced on",
+          "reserve": "Backup reserve",
+          "grid_charge_below": "Charge from the grid when power costs this much or less",
+          "kwh_per_unit": "kWh per unit",
+          "kw_per_unit": "kW per unit",
+          "ev_sensor": "EV charger energy sensor",
+          "owner_name": "Your name (for the report)",
+          "site_address": "Site address (for the report)",
+          "serials": "Recalled serial number(s) (for the report)",
+          "tesla_ref": "Tesla reference (for the report)"
+        },
+        "data_description": {
+          "replaced_on": "Leave empty while the battery is still out. Counting stops at this date.",
+          "grid_charge_below": "0 means free or negative-price power only."
+        }
+      }
+    },
+    "error": {
+      "ev_no_statistics": "That sensor does not keep long-term energy statistics. Pick a total energy (kWh) sensor."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "extra_cost": {"name": "Extra cost"},
+      "extra_energy": {"name": "Extra grid energy"},
+      "ev_share": {"name": "EV share"}
+    },
+    "button": {
+      "create_report": {"name": "Create claim report"}
+    }
+  }
+}

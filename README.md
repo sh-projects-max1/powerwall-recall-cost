@@ -1,0 +1,78 @@
+# Powerwall Recall Cost
+
+Tesla is recalling some Powerwall 2 batteries in Australia. While a recalled
+battery is switched off waiting for replacement, your house buys more power from
+the grid than it otherwise would. Tesla says it will consider reimbursing lost
+savings case by case.
+
+This Home Assistant add-on works out **what the missing battery is costing you**
+and writes a **report (PDF and CSV)** you can email to Tesla.
+
+> Not affiliated with or endorsed by Tesla. The figure is an estimate, not an invoice.
+
+## What you need
+
+- Home Assistant with the **Energy dashboard** set up (Settings → Dashboards → Energy):
+  - your **grid** with a **price** for the power you buy (a fixed price, or a price sensor);
+  - your **battery** (Powerwall charge and discharge);
+  - solar is optional.
+- [HACS](https://hacs.xyz) installed.
+
+Nothing else to wire up: prices, solar and battery figures all come from the Energy dashboard.
+
+## Install
+
+1. In HACS, open the three-dot menu → **Custom repositories**.
+2. Add `https://github.com/sh-projects-max1/powerwall-recall-cost`, type **Integration**.
+3. Download **Powerwall Recall Cost** and restart Home Assistant.
+4. Settings → Devices & services → **Add integration** → *Powerwall Recall Cost*.
+
+## The setup form
+
+| Question | What to put |
+|---|---|
+| Name | Leave as is |
+| Powerwall 2 units at the site | How many you had before the recall |
+| Units recalled | How many are recalled (shown in the report only) |
+| Taken out of service | The date in your Tesla app notice |
+| Backup reserve | The backup reserve in your Tesla app (default 20%) |
+| EV charger energy sensor | Optional. Shows how much of the extra cost was car charging |
+
+If the Energy dashboard is not ready, the form tells you what to set up first.
+
+## What you get
+
+- **Extra cost**: the running figure, in your currency. Updated 20 minutes past
+  every hour. It also appears as a sensor you can put on any dashboard.
+- **Extra grid energy** (kWh) and, if you chose an EV sensor, **EV share**.
+- A **Create claim report** button on the device page. Press it and a
+  notification appears with links to a PDF and a CSV. Both are also saved in
+  `powerwall_recall_cost` inside your Home Assistant config folder.
+
+Email the PDF (and the CSV if asked) to the address in your Tesla notice.
+
+To add your name, address, serial numbers or Tesla reference to the report, or
+to enter the date your battery was replaced (counting then stops), open the
+integration and choose **Configure**.
+
+## How it works, and its limits
+
+Each hour the add-on runs a modelled copy of your site with all its batteries
+working, using your real house load and solar. Extra cost = what you really paid
+the grid minus what the model would have paid. Because no model is perfect, it
+is first run on the 14 days before the fault, and its average daily error is
+taken off. The full method is in [docs/METHOD.md](docs/METHOD.md).
+
+- It is an **estimate**. Small differences from your real bills are normal.
+- It needs the hourly history in Home Assistant, from at least a few days before the fault.
+  Home Assistant keeps this indefinitely, but if the Energy dashboard was set
+  up recently or your prices changed, results are less certain.
+- Hours with missing data are skipped and listed in the report.
+- It assumes 13.5 kWh and 5 kW per Powerwall 2 (changeable under Configure).
+
+## Without Home Assistant
+
+A web page that makes the same report from the Tesla app's CSV downloads is
+planned. Until then, this add-on needs Home Assistant.
+
+Licence: MIT.
