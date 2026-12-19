@@ -105,7 +105,7 @@ the method gave $3.12 for a 44-hour outage against $3.31 from 5-minute data.
 
 The web page (`web/`) runs this same method in the browser (`web/model.js` is a
 line-for-line port of `model.py`; `tests/fixtures/parity.json` and
-`node --test web/tests/` check every number to 1e-9). It builds the hourly rows
+`node --test web/tests/*.test.js` check every number to 1e-9). It builds the hourly rows
 and prices itself:
 
 **Hours.** Hours are UTC hours, as above. All 5-minute readings from all files

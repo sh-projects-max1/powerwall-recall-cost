@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test web/tests/
+      - run: node --test web/tests/*.test.js
 
   loading:
     name: Loading
