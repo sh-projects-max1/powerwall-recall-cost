@@ -1,0 +1,66 @@
+{
+ "data": {
+  "type": "STANDING",
+  "brand": "erc-energy",
+  "planId": "ERC1152995SRE1@EME",
+  "fuelType": "ELECTRICITY",
+  "brandName": "ERC Energy",
+  "geography": {
+   "distributors": [
+    "Evoenergy"
+   ],
+   "includedPostcodes": [
+    "2600",
+    "2601",
+    "2602"
+   ]
+  },
+  "displayName": "Standing  Offer - Anytime",
+  "lastUpdated": "2026-07-29T04:06:08.749Z",
+  "customerType": "RESIDENTIAL",
+  "effectiveFrom": "2026-07-29T00:00:00.000Z",
+  "electricityContract": {
+   "terms": "For futher details on the terms and conditions of the offer and other fees and charges, please visit www.ercenergy.com.au or call 1300 650 849",
+   "isFixed": false,
+   "variation": "If we are going to vary your Rates, we will provide you with written notice of the variation as soon as practicable  or no later than your next bill or in accordance with any applicable laws and codes.",
+   "meterTypes": [
+    "Type 0"
+   ],
+   "pricingModel": "SINGLE_RATE",
+   "tariffPeriod": [
+    {
+     "endDate": "06-30",
+     "startDate": "07-01",
+     "singleRate": {
+      "rates": [
+       {
+        "unitPrice": "0.335942"
+       }
+      ],
+      "period": "P1Y",
+      "description": "Single Rate",
+      "displayName": "Single Rate"
+     },
+     "displayName": "Single Rate Tariff Period",
+     "rateBlockUType": "singleRate",
+     "dailySupplyCharge": "1.22",
+     "dailySupplyChargeType": "SINGLE"
+    }
+   ],
+   "billFrequency": [
+    "P1M"
+   ],
+   "paymentOption": [
+    "DIRECT_DEBIT",
+    "CREDIT_CARD",
+    "BPAY"
+   ],
+   "coolingOffDays": 10,
+   "additionalFeeInformation": "For information on additional fees, please visit www.ercenergy.com.au or call 1300 650 849"
+  }
+ },
+ "meta": {},
+ "links": {
+  "self": "https://cdr.energymadeeasy.gov.au/erc-energy/cds-au/v1/energy/plans/ERC1152995SRE1@EME"
+ }
+}

@@ -1,0 +1,323 @@
+{
+ "data": {
+  "type": "MARKET",
+  "brand": "globird",
+  "planId": "GLO1221662MRE1@EME",
+  "fuelType": "ELECTRICITY",
+  "brandName": "Globird Energy",
+  "geography": {
+   "distributors": [
+    "Ausgrid"
+   ],
+   "includedPostcodes": [
+    "2000",
+    "2007",
+    "2008"
+   ]
+  },
+  "displayName": "FOUR4FREE Residential (Flexible Rate)-Ausgrid",
+  "lastUpdated": "2026-11-29T14:05:28.331Z",
+  "customerType": "RESIDENTIAL",
+  "effectiveFrom": "2026-11-30T00:00:00.000Z",
+  "electricityContract": {
+   "fees": [
+    {
+     "term": "FIXED",
+     "type": "CONNECTION",
+     "amount": "17.25",
+     "description": "Connection fee incl GST. Fees can vary for meter type, location or other factors. All fees here www.globirdenergy.com.au/fees"
+    },
+    {
+     "term": "FIXED",
+     "type": "DISCONNECT_MOVE_OUT",
+     "amount": "17.25",
+     "description": "For move-out customer needs a final read only. Fees can vary for meter type, location or other factors. All fees here www.globirdenergy.com.au/fees"
+    }
+   ],
+   "terms": "This offer is for NSW residential customers with an eligible electricity smart meter. Please visit www.globirdenergy.com.au for full terms and conditions or call us on 133456.",
+   "isFixed": false,
+   "timeZone": "LOCAL",
+   "discounts": [
+    {
+     "type": "CONDITIONAL",
+     "category": "DIRECT_DEBIT",
+     "description": "You will receive 1% discount off Usage & Supply charges when you pay your bill on-time by direct debit",
+     "displayName": "Direct Debit Discount",
+     "methodUType": "percentOfBill",
+     "percentOfBill": {
+      "rate": "0.01"
+     }
+    },
+    {
+     "type": "CONDITIONAL",
+     "category": "PAY_ON_TIME",
+     "description": "You will receive 2% discount off Usage & Supply charges when you pay your bill on-time",
+     "displayName": "Pay-on-time Discount",
+     "methodUType": "percentOfBill",
+     "percentOfBill": {
+      "rate": "0.02"
+     }
+    }
+   ],
+   "variation": "We may update your solar feed-in, or your rates from time to time. We'll always notify you in writing prior to any change.",
+   "incentives": [
+    {
+     "category": "OTHER",
+     "description": "$0.00 for the first 30kWh/day between 11am-3pm (Local Time), excluding controlled load.",
+     "displayName": "Four-hour free usage every day"
+    }
+   ],
+   "meterTypes": [
+    "Type 4"
+   ],
+   "pricingModel": "TIME_OF_USE",
+   "tariffPeriod": [
+    {
+     "endDate": "06-30",
+     "startDate": "07-01",
+     "displayName": "Time of Use Tariff Period",
+     "rateBlockUType": "timeOfUseRates",
+     "timeOfUseRates": [
+      {
+       "type": "PEAK",
+       "rates": [
+        {
+         "unitPrice": "0.51",
+         "measureUnit": "KWH"
+        }
+       ],
+       "period": "P1D",
+       "timeOfUse": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "22:59",
+         "startTime": "16:00"
+        }
+       ],
+       "description": "Peak Usage",
+       "displayName": "Peak Usage"
+      },
+      {
+       "type": "OFF_PEAK",
+       "rates": [
+        {
+         "volume": 30,
+         "unitPrice": "0.00",
+         "measureUnit": "KWH"
+        },
+        {
+         "unitPrice": "0.20",
+         "measureUnit": "KWH"
+        }
+       ],
+       "period": "P1D",
+       "timeOfUse": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "14:59",
+         "startTime": "11:00"
+        }
+       ],
+       "description": "Off Peak Usage",
+       "displayName": "Off Peak Usage"
+      },
+      {
+       "type": "SHOULDER",
+       "rates": [
+        {
+         "unitPrice": "0.34",
+         "measureUnit": "KWH"
+        }
+       ],
+       "period": "P1D",
+       "timeOfUse": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "15:59",
+         "startTime": "15:00"
+        },
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "23:59",
+         "startTime": "23:00"
+        },
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "10:59",
+         "startTime": "00:00"
+        }
+       ],
+       "description": "Shoulder Usage",
+       "displayName": "Shoulder Usage"
+      }
+     ],
+     "dailySupplyCharge": "1.80",
+     "dailySupplyChargeType": "SINGLE"
+    }
+   ],
+   "billFrequency": [
+    "P1M"
+   ],
+   "paymentOption": [
+    "PAPER_BILL",
+    "DIRECT_DEBIT",
+    "CREDIT_CARD",
+    "BPAY"
+   ],
+   "coolingOffDays": 10,
+   "solarFeedInTariff": [
+    {
+     "scheme": "OTHER",
+     "payerType": "RETAILER",
+     "description": "GloBird feed-in for the first 30kwh/day between 4pm and 11pm (incl. GST if any).",
+     "displayName": "TOU Rate Solar FiT",
+     "tariffUType": "timeVaryingTariffs",
+     "timeVaryingTariffs": [
+      {
+       "type": "PEAK",
+       "rates": [
+        {
+         "volume": 30,
+         "unitPrice": "0.08",
+         "measureUnit": "KWH"
+        }
+       ],
+       "period": "P1Y",
+       "displayName": "TOU Rate Solar FiT",
+       "timeVariations": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "22:59",
+         "startTime": "16:00"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "scheme": "OTHER",
+     "payerType": "RETAILER",
+     "description": "for export over 30 kWh/day between 4pm and 11pm (incl. GST if any).",
+     "displayName": "TOU Rate Solar FiT",
+     "tariffUType": "timeVaryingTariffs",
+     "timeVaryingTariffs": [
+      {
+       "type": "PEAK",
+       "rates": [
+        {
+         "unitPrice": "0.05",
+         "measureUnit": "KWH"
+        }
+       ],
+       "period": "P1Y",
+       "displayName": "TOU Rate Solar FiT",
+       "timeVariations": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "22:59",
+         "startTime": "16:00"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "scheme": "OTHER",
+     "payerType": "RETAILER",
+     "description": "GloBird feed-in for all other time (incl. GST if any).",
+     "displayName": "TOU Stepped Rate Solar FiT",
+     "tariffUType": "timeVaryingTariffs",
+     "timeVaryingTariffs": [
+      {
+       "type": "OFF_PEAK",
+       "rates": [
+        {
+         "unitPrice": "0.00",
+         "measureUnit": "KWH"
+        }
+       ],
+       "period": "P1Y",
+       "displayName": "TOU Stepped Rate Solar FiT",
+       "timeVariations": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI",
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "23:59",
+         "startTime": "23:00"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "additionalFeeInformation": "Additional fees and charges may apply, please see: https://www.globirdenergy.com.au/legal/fees/"
+  }
+ },
+ "meta": {},
+ "links": {
+  "self": "https://cdr.energymadeeasy.gov.au/globird/cds-au/v1/energy/plans/GLO1221662MRE1@EME"
+ }
+}

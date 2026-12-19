@@ -1,18 +1,21 @@
 // The page: reads files, takes the form, runs the model, offers the report. Everything stays in the browser.
 import { CALIBRATION_HOURS, compute, walk } from "./model.js";
+import { getPlan, listPlans, plansFor, toTables } from "./cdr.js";
 import { hourly, parseFile } from "./parse.js";
 import { fmtHM, priceOf, validate } from "./plan.js";
+import { RETAILERS } from "./retailers.js";
 import { makeCsv, makePdf } from "./report.js";
 import { HOUR_MS, localDate, longDate, zonedToUtc } from "./tz.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "powerwall-recall-cost-form-v1";
 const FIELDS = ["units_total", "units_recalled", "fault_start", "replaced_on", "reserve", "tz", "kwh_per_unit",
-  "kw_per_unit", "grid_charge_below"]; // claim details are not remembered
+  "kw_per_unit", "grid_charge_below", "postcode", "retailer"]; // claim details are not remembered
 const points = new Map(); // 5-minute energy points from every file, by time, so a repeated day counts once
 const kinds = new Set();
 let hasEv = false;
 let current = null; // the last result, for the download buttons
+let filled = null; // {source, planId, at, edited}: set when the tables were filled by the plan lookup
 
 function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -32,7 +35,7 @@ function addPeriod(box, p = { from: "00:00", to: "24:00", buy: "", sell: "" }) {
   const row = h("div", { className: "row" }, field("from", "From (HH:MM)", "00:00"), field("to", "To (HH:MM)", "24:00"),
     field("buy", "Buy, c/kWh", "e.g. 30"), field("sell", "Sell, c/kWh", "e.g. 5"),
     h("button", { type: "button", className: "remove", textContent: "Remove" }));
-  row.querySelector(".remove").addEventListener("click", () => { row.remove(); saveAndCalc(); });
+  row.querySelector(".remove").addEventListener("click", () => { row.remove(); if (filled) filled.edited = true; saveAndCalc(); });
   box.append(row);
 }
 const readPlan = (box) => [...box.children].map((r) => Object.fromEntries(["from", "to", "buy", "sell"].map((k) => [k, r.querySelector("." + k).value])));
@@ -162,6 +165,7 @@ function recalc() {
       kw_per_unit: g.params.kw_per_unit, grid_charge_below: g.params.grid_charge_below,
       data_line: kinds2.length === 1 && kinds2[0] === "helper" ? "Tesla history file" : kinds2.includes("helper") ? `Tesla app exports (${days} days) and a Tesla history file` : `Tesla app exports (${days} days)`,
       plan_lines: planLines(g.plan),
+      plan_source: filled && { source: filled.source, plan_id: filled.planId, looked_up: filled.at, edited: filled.edited },
       owner_name: $("owner_name").value.trim(), site_address: $("site_address").value.trim(),
       serials: $("serials").value.trim(), tesla_ref: $("tesla_ref").value.trim(),
     },
@@ -185,7 +189,7 @@ function save() {
   try {
     localStorage.setItem(STORE, JSON.stringify({
       fields: Object.fromEntries(FIELDS.map((f) => [f, $(f).value])), weekend_on: $("weekend_on").checked,
-      weekday: readPlan($("plan-weekday")), weekend: readPlan($("plan-weekend")),
+      weekday: readPlan($("plan-weekday")), weekend: readPlan($("plan-weekend")), filled,
     }));
   } catch { /* storage blocked: the page still works */ }
 }
@@ -195,6 +199,8 @@ function restore() {
     if (!s) return false;
     for (const f of FIELDS) if (s.fields?.[f] !== undefined) $(f).value = s.fields[f];
     $("weekend_on").checked = !!s.weekend_on;
+    filled = s.filled || null;
+    if (filled) setStatus(`Prices filled from ${filled.source}. To pick a different plan, choose your retailer again.`);
     setPlan($("plan-weekday"), s.weekday || []);
     setPlan($("plan-weekend"), s.weekend || []);
     return true;
@@ -203,13 +209,88 @@ function restore() {
 let timer;
 function saveAndCalc() { save(); clearTimeout(timer); timer = setTimeout(recalc, 250); }
 
+// ---- plan lookup (Energy Made Easy) ------------------------------------------------------------
+let items = [], detail = null, detailFor = null;
+const setStatus = (t) => { $("find-status").textContent = t; };
+for (const r of RETAILERS) $("retailer").append(h("option", { value: r.slug + "|" + r.brand, textContent: r.name }));
+const chosen = () => RETAILERS.find((r) => r.slug + "|" + r.brand === $("retailer").value);
+
+function showPlans() {
+  const r = chosen(), pc = $("postcode").value.trim(), sel = $("plan-pick");
+  sel.replaceChildren(h("option", { value: "", textContent: "Choose a plan" }));
+  sel.disabled = true;
+  detail = null;
+  $("use-plan").disabled = true;
+  if (!r || !items.length) return;
+  if (!/^\d{4}$/.test(pc)) return setStatus("Enter your 4-digit postcode to see your plans.");
+  const plans = plansFor(items, r.brand, pc);
+  if (!plans.length) return setStatus(`No residential plans from ${r.name} for postcode ${pc}`);
+  sel.append(...plans.map((p) => h("option", { value: p.planId, textContent: p.label })));
+  sel.disabled = false;
+  setStatus(`${plans.length} plan${plans.length === 1 ? "" : "s"} for ${pc}`);
+}
+
+async function pickRetailer() {
+  const r = chosen();
+  items = [];
+  if (!r) { showPlans(); return setStatus(""); }
+  setStatus(`Loading ${r.name}'s plans\u2026`);
+  try {
+    items = await listPlans(r.slug, (n, of) => { if (chosen() === r) setStatus(`Loading ${r.name}'s plans (${n} of ${of})\u2026`); });
+  } catch (e) {
+    if (chosen() === r) { showPlans(); setStatus(`Couldn't reach Energy Made Easy (${e.message}). You can still type your prices below.`); }
+    return;
+  }
+  if (chosen() === r) showPlans();
+}
+
+async function pickPlan() {
+  const r = chosen(), id = $("plan-pick").value;
+  detail = null;
+  $("use-plan").disabled = true;
+  if (!id) return;
+  setStatus("Loading the plan\u2026");
+  try {
+    const d = await getPlan(r.slug, id);
+    if ($("plan-pick").value !== id) return;
+    detail = d;
+    detailFor = id;
+    $("use-plan").disabled = false;
+    setStatus("");
+  } catch (e) {
+    if ($("plan-pick").value === id) setStatus(`Couldn't reach Energy Made Easy (${e.message}). You can still type your prices below.`);
+  }
+}
+
+function usePlan() {
+  const fault = localToUtc($("fault_start").value, $("tz").value);
+  const t = toTables(detail, { faultMs: fault ?? Date.now(), tz: $("tz").value });
+  $("find-warnings").replaceChildren(...t.warnings.map((w) => h("li", {}, w)));
+  $("find-warnings").hidden = false;
+  if (!t.weekday) return;
+  setPlan($("plan-weekday"), t.weekday);
+  setPlan($("plan-weekend"), t.weekend || []);
+  $("weekend_on").checked = t.weekend !== null;
+  $("weekend-block").hidden = t.weekend === null;
+  filled = { source: t.source, planId: detailFor, at: Date.now(), edited: false };
+  setStatus(`Prices filled from ${t.source}.`);
+  saveAndCalc();
+}
+$("postcode").addEventListener("input", showPlans);
+$("retailer").addEventListener("change", pickRetailer);
+$("plan-pick").addEventListener("change", pickPlan);
+$("use-plan").addEventListener("click", usePlan);
+
 // ---- wiring ------------------------------------------------------------------------------------
 if (!restore()) { setPlan($("plan-weekday"), []); setPlan($("plan-weekend"), []); }
 $("weekend-block").hidden = !$("weekend_on").checked;
-$("weekend_on").addEventListener("change", () => { $("weekend-block").hidden = !$("weekend_on").checked; saveAndCalc(); });
-$("add-weekday").addEventListener("click", () => { addPeriod($("plan-weekday"), { from: "", to: "", buy: "", sell: "" }); });
-$("add-weekend").addEventListener("click", () => { addPeriod($("plan-weekend"), { from: "", to: "", buy: "", sell: "" }); });
-document.addEventListener("input", (e) => { if (e.target.closest("main") && e.target.id !== "files") saveAndCalc(); });
+$("weekend_on").addEventListener("change", () => { $("weekend-block").hidden = !$("weekend_on").checked; if (filled) filled.edited = true; saveAndCalc(); });
+$("add-weekday").addEventListener("click", () => { addPeriod($("plan-weekday"), { from: "", to: "", buy: "", sell: "" }); if (filled) filled.edited = true; });
+$("add-weekend").addEventListener("click", () => { addPeriod($("plan-weekend"), { from: "", to: "", buy: "", sell: "" }); if (filled) filled.edited = true; });
+document.addEventListener("input", (e) => {
+  if (filled && e.target.closest(".plan")) filled.edited = true;
+  if (e.target.closest("main") && e.target.id !== "files") saveAndCalc();
+});
 document.addEventListener("change", (e) => { if (e.target.tagName === "SELECT") saveAndCalc(); });
 $("files").addEventListener("change", (e) => { load([...e.target.files]); e.target.value = ""; });
 const drop = $("drop");

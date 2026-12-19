@@ -126,6 +126,13 @@ Tesla's own history.
 grid_import_kwh, grid_export_kwh, battery_out_kwh, battery_in_kwh`, 5-minute
 energy in kWh, summed per hour as they are. There is no EV column.
 
+**Where the prices come from (web page only).** The optional plan lookup reads the
+Consumer Data Right product reference data that the AER publishes through Energy
+Made Easy, straight from the browser. Usage prices are GST-inclusive as published,
+feed-in is as published, and daily supply, controlled load and demand charges are
+left out. Only today's prices exist there, so the table is today's plan, not the
+price in force during an outage; the owner can edit it. It fills the table below.
+
 **Prices.** The owner enters a time-of-use table (optionally a second one for
 Saturday and Sunday) in c/kWh. An hour is priced at its midpoint: the hour's
 start plus 30 minutes, read in the site's local time, picks the period

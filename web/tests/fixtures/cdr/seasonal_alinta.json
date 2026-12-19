@@ -1,0 +1,213 @@
+{
+ "data": {
+  "type": "MARKET",
+  "brand": "alinta",
+  "planId": "ALI1215444MRE2@EME",
+  "fuelType": "ELECTRICITY",
+  "brandName": "Alinta Energy",
+  "geography": {
+   "distributors": [
+    "Ausgrid"
+   ],
+   "includedPostcodes": [
+    "2000",
+    "2007",
+    "2008"
+   ]
+  },
+  "displayName": "HomeDeal Connect - Demand Single Rate",
+  "lastUpdated": "2026-11-23T01:54:09.572Z",
+  "customerType": "RESIDENTIAL",
+  "effectiveFrom": "2026-11-23T00:00:00.000Z",
+  "electricityContract": {
+   "fees": [
+    {
+     "term": "FIXED",
+     "type": "DISCONNECTION",
+     "amount": "242.39",
+     "description": "Disconnection fee. Fee may vary, please see additional fee information."
+    },
+    {
+     "term": "FIXED",
+     "type": "RECONNECTION",
+     "amount": "123.563",
+     "description": "Reconnection (Power Off - Re-Energisation Required). Fee may vary, please see additional fee information."
+    },
+    {
+     "term": "FIXED",
+     "type": "CONNECTION",
+     "amount": "17.259",
+     "description": "Move-in (Power on). Fee may vary, please see additional fee information."
+    },
+    {
+     "term": "FIXED",
+     "type": "DISCONNECT_MOVE_OUT",
+     "amount": "17.259",
+     "description": "Move-out (Final Read). Fee may vary, please see additional fee information."
+    },
+    {
+     "term": "FIXED",
+     "type": "RECONNECTION",
+     "amount": "170.17",
+     "description": "After-hours Reconnection (Power Off). Fee may vary, please see additional fee information."
+    }
+   ],
+   "terms": "This offer is only available to customers with an applicable network tariff. Eligibility criteria apply, for terms and conditions see alintaenergy.com.au/termsandconditions or call 13 37 02.",
+   "isFixed": false,
+   "timeZone": "LOCAL",
+   "variation": "Alinta Energy's market tariff and feed in tariffs (where applicable) may be varied in accordance with applicable laws. If we change the applicable tariff, we will give you notice of any variations in accordance with applicable laws.",
+   "meterTypes": [
+    "Type 4",
+    "Type 4a",
+    "Type 5"
+   ],
+   "pricingModel": "SINGLE_RATE",
+   "tariffPeriod": [
+    {
+     "endDate": "03-31",
+     "startDate": "11-01",
+     "singleRate": {
+      "rates": [
+       {
+        "unitPrice": "0.2348"
+       }
+      ],
+      "period": "P1D",
+      "description": "Usage",
+      "displayName": "General"
+     },
+     "displayName": "Usage Charges",
+     "demandCharges": [
+      {
+       "days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+       ],
+       "amount": "0.3949",
+       "endTime": "20:00",
+       "minDemand": "0.00",
+       "startTime": "14:00",
+       "description": "Summer Nov to Mar, Mon-Fri",
+       "displayName": "Demand (c/kW/day)",
+       "measureUnit": "KWH",
+       "chargePeriod": "DAY",
+       "measurementPeriod": "DAY"
+      },
+      {
+       "days": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+       ],
+       "amount": "0.3949",
+       "endTime": "21:00",
+       "minDemand": "0.00",
+       "startTime": "17:00",
+       "description": "Winter Jun to Aug, Mon-Fri",
+       "displayName": "Demand (c/kW/day)",
+       "measureUnit": "KWH",
+       "chargePeriod": "DAY",
+       "measurementPeriod": "DAY"
+      }
+     ],
+     "rateBlockUType": "singleRate",
+     "dailySupplyCharge": "1.3732",
+     "dailySupplyChargeType": "SINGLE"
+    },
+    {
+     "endDate": "08-31",
+     "startDate": "06-01",
+     "singleRate": {
+      "rates": [
+       {
+        "unitPrice": "0.2348"
+       }
+      ],
+      "period": "P1D",
+      "description": "Usage",
+      "displayName": "General"
+     },
+     "displayName": "Usage Charges",
+     "rateBlockUType": "singleRate",
+     "dailySupplyCharge": "1.3732",
+     "dailySupplyChargeType": "SINGLE"
+    },
+    {
+     "endDate": "05-31",
+     "startDate": "04-01",
+     "singleRate": {
+      "rates": [
+       {
+        "unitPrice": "0.2348"
+       }
+      ],
+      "period": "P1D",
+      "description": "Usage",
+      "displayName": "General"
+     },
+     "displayName": "Usage Charges",
+     "rateBlockUType": "singleRate",
+     "dailySupplyCharge": "1.3732",
+     "dailySupplyChargeType": "SINGLE"
+    },
+    {
+     "endDate": "10-31",
+     "startDate": "09-01",
+     "singleRate": {
+      "rates": [
+       {
+        "unitPrice": "0.2348"
+       }
+      ],
+      "period": "P1D",
+      "description": "Usage",
+      "displayName": "General"
+     },
+     "displayName": "Usage Charges",
+     "rateBlockUType": "singleRate",
+     "dailySupplyCharge": "1.3732",
+     "dailySupplyChargeType": "SINGLE"
+    }
+   ],
+   "billFrequency": [
+    "P1M"
+   ],
+   "paymentOption": [
+    "DIRECT_DEBIT",
+    "CREDIT_CARD",
+    "PAPER_BILL",
+    "BPAY",
+    "OTHER"
+   ],
+   "coolingOffDays": 10,
+   "solarFeedInTariff": [
+    {
+     "scheme": "OTHER",
+     "payerType": "RETAILER",
+     "description": "Retailer FiT (ex GST)",
+     "displayName": "Single Rate Solar FiT",
+     "tariffUType": "singleTariff",
+     "singleTariff": {
+      "rates": [
+       {
+        "unitPrice": "0.03",
+        "measureUnit": "KWH"
+       }
+      ],
+      "period": "P1Y"
+     }
+    }
+   ],
+   "additionalFeeInformation": "We reserve the right to and will notify you if we change or impose additional fees or charges in relation to your energy supply. Fees and charges for work undertaken by your Distributor or Metering Provider are outlined at www.alintaenergy.com.au/feesandcharges"
+  }
+ },
+ "meta": {},
+ "links": {
+  "self": "https://cdr.energymadeeasy.gov.au/alinta/cds-au/v1/energy/plans/ALI1215444MRE2@EME"
+ }
+}

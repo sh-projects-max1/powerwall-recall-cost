@@ -1,0 +1,155 @@
+{
+ "data": {
+  "type": "STANDING",
+  "brand": "next-business",
+  "planId": "NEX811677SR@VEC",
+  "fuelType": "ELECTRICITY",
+  "brandName": "Next Business Energy",
+  "geography": {
+   "distributors": [
+    "Citipower"
+   ],
+   "includedPostcodes": [
+    "3000",
+    "3002",
+    "3003"
+   ]
+  },
+  "displayName": "NBE Standing Resi VIC Citipower",
+  "lastUpdated": "2026-10-22T04:46:08Z",
+  "customerType": "RESIDENTIAL",
+  "effectiveFrom": "2026-06-30T14:00:00Z",
+  "electricityContract": {
+   "fees": [
+    {
+     "term": "FIXED",
+     "type": "RECONNECTION",
+     "amount": "56.32",
+     "description": "This charge may vary, to confirm this charge and all other charges please refer to our website or contact us for details. Additional fees may also apply.\nAdditional service order and ancillary service fees may apply. For more information, please visit our  website at www.nextbusinessenergy.com.au."
+    },
+    {
+     "term": "FIXED",
+     "type": "DISCONNECTION",
+     "amount": "56.32",
+     "description": "This charge may vary, to confirm this charge and all other charges please refer to our website or contact us for details. Additional fees may also apply."
+    }
+   ],
+   "terms": "The sale of electricity is subject to Next Business Energy's Standing Terms and Conditions, which are available on its website at www.nextbusinessenergy.com.au.",
+   "isFixed": false,
+   "timeZone": "LOCAL",
+   "variation": "Next Business Energy may vary the rates in accordance with Victorian Default Offer variations and Energy Laws.",
+   "eligibility": [
+    {
+     "type": "OTHER",
+     "information": "This offer is only available to customers with an applicable network tariff."
+    }
+   ],
+   "pricingModel": "TIME_OF_USE",
+   "tariffPeriod": [
+    {
+     "endDate": "12-31",
+     "startDate": "01-01",
+     "displayName": "Period",
+     "rateBlockUType": "timeOfUseRates",
+     "timeOfUseRates": [
+      {
+       "type": "SHOULDER",
+       "rates": [
+        {
+         "unitPrice": "0.2955"
+        }
+       ],
+       "period": "P1D",
+       "timeOfUse": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI"
+         ],
+         "endTime": "23:00",
+         "startTime": "07:00"
+        }
+       ],
+       "displayName": "Peak"
+      },
+      {
+       "type": "SHOULDER",
+       "rates": [
+        {
+         "unitPrice": "0.2041"
+        }
+       ],
+       "period": "P1D",
+       "timeOfUse": [
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI"
+         ],
+         "endTime": "07:00",
+         "startTime": "00:00"
+        },
+        {
+         "days": [
+          "SAT",
+          "SUN"
+         ],
+         "endTime": "00:00",
+         "startTime": "00:00"
+        },
+        {
+         "days": [
+          "MON",
+          "TUE",
+          "WED",
+          "THU",
+          "FRI"
+         ],
+         "endTime": "00:00",
+         "startTime": "23:00"
+        }
+       ],
+       "displayName": "Off Peak"
+      }
+     ],
+     "dailySupplyCharge": "1.1013",
+     "dailySupplyChargeType": "SINGLE"
+    }
+   ],
+   "billFrequency": [
+    "P1M"
+   ],
+   "paymentOption": [
+    "PAPER_BILL"
+   ],
+   "coolingOffDays": 10,
+   "solarFeedInTariff": [
+    {
+     "scheme": "CURRENT",
+     "payerType": "RETAILER",
+     "description": "RFIT",
+     "displayName": "Current FIT policy",
+     "tariffUType": "singleTariff",
+     "singleTariff": {
+      "rates": [
+       {
+        "unitPrice": "0.001"
+       }
+      ]
+     }
+    }
+   ],
+   "onExpiryDescription": "This Standing Offer Contract continues until you change to another electricity supplier."
+  }
+ },
+ "meta": {},
+ "links": {
+  "self": "https://cdr.energymadeeasy.gov.au/next-business/cds-au/v1/energy/plans/NEX811677SR@VEC"
+ }
+}

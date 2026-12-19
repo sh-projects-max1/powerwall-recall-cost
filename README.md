@@ -96,6 +96,13 @@ the same PDF and CSV report. Bring your data one of two ways:
 
 Then enter your battery details and your electricity plan.
 
+Instead of typing your electricity prices, you can look up your plan: enter your
+postcode, pick your retailer and plan, and the price tables are filled in. The
+page downloads the retailer's public price list from the government's Energy Made
+Easy (Consumer Data Right data); your postcode is used in your browser only and
+is never sent. These are the plan's prices today, not historic ones, so edit the
+tables if you paid something different during the outage.
+
 ## Support
 
 Free, and built by an owner caught by the same recall. If it helped with your

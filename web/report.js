@@ -1,10 +1,11 @@
 // The claim report: a PDF and a CSV, laid out like custom_components/powerwall_recall_cost/report.py.
-import { longDate } from "./tz.js";
+import { localParts, longDate } from "./tz.js";
 import { VERSION } from "./version.js";
 
 export const COLUMNS = ["Date", "Actual import kWh", "Healthy import kWh", "Actual export kWh",
   "Healthy export kWh", "Extra cost", "EV share"];
 const CUR = "AUD";
+const shortDate = (ms, tz) => { const p = localParts(ms, tz); return `${p.d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][p.m - 1]} ${p.y}`; };
 
 /** Core PDF fonts are latin-1 only: swap the common typographic characters, replace the rest with "?". */
 export function l1(text) {
@@ -18,7 +19,7 @@ const csvCell = (v) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 export const makeCsv = (res) => [COLUMNS, ...tableRows(res)].map((r) => r.map(csvCell).join(",") + "\r\n").join("");
 
 /** meta: tz, fault_start/replaced_on/today (ms), units_*, reserve (%), kwh_per_unit, kw_per_unit, grid_charge_below,
- *  data_line, plan_lines[], owner_name, site_address, serials, tesla_ref. Returns an ArrayBuffer. */
+ *  data_line, plan_lines[], plan_source ({source, plan_id, looked_up, edited} or absent), owner_name, site_address, serials, tesla_ref. Returns an ArrayBuffer. */
 export function makePdf(jsPDF, res, meta) {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
   const M = 10, W = 190, BOTTOM = 282;
@@ -78,7 +79,9 @@ export function makePdf(jsPDF, res, meta) {
   head("Assumptions");
   for (const line of [`Each Powerwall 2: ${+meta.kwh_per_unit} kWh and ${+meta.kw_per_unit} kW.`,
     "94% efficiency each way, with charging slowing above 82% full.",
-    "Prices are those of the electricity plan entered, each hour priced at its middle (half past):",
+    meta.plan_source
+      ? `Prices from Energy Made Easy: ${meta.plan_source.source} (plan ${meta.plan_source.plan_id}), looked up ${shortDate(meta.plan_source.looked_up, meta.tz)}${meta.plan_source.edited ? ", then edited by hand" : ""}. Each hour is priced at its middle (half past):`
+      : "Prices are those of the electricity plan entered, each hour priced at its middle (half past):",
     ...meta.plan_lines.map((l) => "   " + l),
     `The model charges from the grid in hours where power costs ${+meta.grid_charge_below} ${CUR}/kWh or less.`,
     "Energy data is hourly, added up from 5-minute readings in the Tesla files."]) para(line.startsWith("   ") ? line : "- " + line);

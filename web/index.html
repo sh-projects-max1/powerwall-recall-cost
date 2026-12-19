@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self' https://cdr.energymadeeasy.gov.au">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Powerwall Recall Cost: work out your extra electricity cost</title>
 <meta name="description" content="Work out what a recalled Powerwall 2 cost you in extra electricity, and make a PDF and CSV to send Tesla. Runs in your browser.">
@@ -16,7 +16,7 @@
     <p class="coffee-wrap"><span class="free">Free to use.</span> <a class="coffee" href="https://buymeacoffee.com/shanehughei" target="_blank" rel="noopener"><svg class="cup" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 2.5c-.6.8-.6 1.7 0 2.5M12 2.5c-.6.8-.6 1.7 0 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Buy me a coffee</span></a></p>
   </div>
   <p class="lead">Work out the extra electricity you paid while a recalled Powerwall 2 was out of service, and make a report to send Tesla.</p>
-  <p class="privacy"><strong>Your files never leave this browser.</strong> This page has no server, no sign-in and no tracking. Nothing is uploaded.</p>
+  <p class="privacy"><strong>Your files never leave this browser.</strong> This page has no server, no sign-in and no tracking. The optional plan lookup downloads public price lists from the government's Energy Made Easy; your postcode and your data are never sent.</p>
 </header>
 
 <main>
@@ -91,7 +91,19 @@
 
 <section aria-labelledby="h3">
   <h2 id="h3">3. Your electricity plan</h2>
-  <p>Enter the prices you pay, in cents per kWh, for each time of day. The periods must cover the whole 24 hours. One row from 00:00 to 24:00 is fine for a flat rate. Add the feed-in (sell) price too.</p>
+  <p>Find your plan below and the prices are filled in, or type them yourself. Prices are in cents per kWh for each time of day. The periods must cover the whole 24 hours. One row from 00:00 to 24:00 is fine for a flat rate. Add the feed-in (sell) price too.</p>
+  <h3 id="find-title">Find your plan (optional)</h3>
+  <div id="finder" class="grid" role="group" aria-labelledby="find-title">
+    <div class="field"><label for="postcode">Postcode</label>
+      <input id="postcode" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off"></div>
+    <div class="field"><label for="retailer">Retailer</label>
+      <select id="retailer"><option value="">Choose your retailer</option></select></div>
+    <div class="field"><label for="plan-pick">Plan</label>
+      <select id="plan-pick" disabled><option value="">Choose a plan</option></select></div>
+    <div class="field"><button type="button" id="use-plan" disabled>Use these prices</button></div>
+  </div>
+  <p id="find-status" class="hint" role="status"></p>
+  <ul id="find-warnings" class="warnlist" hidden></ul>
   <h3 id="wd-title">Weekdays</h3>
   <div id="plan-weekday" class="plan" role="group" aria-labelledby="wd-title"></div>
   <p id="plan-weekday-error" class="error" role="alert" hidden></p>
