@@ -125,8 +125,12 @@ def _prices(rows: dict, hours: list, tz: tzinfo):
 
 
 def compute(rows: dict, params: Params, fault_start: datetime, now: datetime,
-            replaced_on: datetime | None, tz: tzinfo) -> Result:
-    """Run the healthy model over `rows` (UTC hour start -> Row) and total the extra cost."""
+            replaced_on: datetime | None, tz: tzinfo, prices: dict | None = None) -> Result:
+    """Run the healthy model over `rows` (UTC hour start -> Row) and total the extra cost.
+
+    `prices` (UTC hour start -> (p_in, p_out)), when given, replaces the prices
+    worked out from the rows' cost and compensation: it must cover every hour walked.
+    """
     first = ceil_hour(fault_start)
     end = floor_hour(min(now, replaced_on) if replaced_on else now)
     cal_start = first - timedelta(hours=CALIBRATION_HOURS)
@@ -136,7 +140,11 @@ def compute(rows: dict, params: Params, fault_start: datetime, now: datetime,
     while t < end:
         hours.append(t)
         t += HOUR
-    p_in, p_out = _prices(rows, hours, tz)
+    if prices is None:
+        p_in, p_out = _prices(rows, hours, tz)
+    else:
+        p_in = {h: p[0] for h, p in prices.items()}
+        p_out = {h: p[1] for h, p in prices.items()}
 
     pack = params.units_total * params.kwh_per_unit
     kw = params.units_total * params.kw_per_unit
