@@ -76,4 +76,9 @@ taken off. The full method is in [docs/METHOD.md](docs/METHOD.md).
 A web page that makes the same report from the Tesla app's CSV downloads is
 planned. Until then, this integration needs Home Assistant.
 
+## Support
+
+Free, and built by an owner caught by the same recall. If it helped with your
+claim, you can [buy me a coffee](https://buymeacoffee.com/shanehughei).
+
 Licence: MIT.
