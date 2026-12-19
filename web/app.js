@@ -10,7 +10,7 @@ import { HOUR_MS, localDate, longDate, zonedToUtc } from "./tz.js";
 const $ = (id) => document.getElementById(id);
 const STORE = "powerwall-recall-cost-form-v1";
 const FIELDS = ["units_total", "units_recalled", "fault_start", "replaced_on", "reserve", "tz", "kwh_per_unit",
-  "kw_per_unit", "grid_charge_below", "postcode", "retailer"]; // claim details are not remembered
+  "kw_per_unit", "grid_charge_below", "postcode"]; // retailer isn't kept: its plans aren't loaded after a reload // claim details are not remembered
 const points = new Map(); // 5-minute energy points from every file, by time, so a repeated day counts once
 const kinds = new Set();
 let hasEv = false;
@@ -200,7 +200,7 @@ function restore() {
     for (const f of FIELDS) if (s.fields?.[f] !== undefined) $(f).value = s.fields[f];
     $("weekend_on").checked = !!s.weekend_on;
     filled = s.filled || null;
-    if (filled) setStatus(`Prices filled from ${filled.source}. To pick a different plan, choose your retailer again.`);
+    if (filled) setStatus(`Prices filled from ${filled.source}. To pick a different plan, choose your retailer.`);
     setPlan($("plan-weekday"), s.weekday || []);
     setPlan($("plan-weekend"), s.weekend || []);
     return true;
