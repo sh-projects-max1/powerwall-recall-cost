@@ -22,7 +22,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Copy the helper script next to the page (one copy in the repo)
         run: cp tools/tesla_history.py web/tesla_history.py
       - uses: actions/configure-pages@v5
